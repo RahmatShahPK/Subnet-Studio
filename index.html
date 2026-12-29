@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Subnet Studio • IPv4 planner</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5f6;color:#172e3b;font:14px system-ui,sans-serif;--teal:#007669}
+header{background:white;border-bottom:1px solid #dde4e6}
+main,header>div{max-width:1390px;margin:auto;padding:24px 4vw}
+header>div,.line,.actions,footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header>div{padding-block:15px}header strong{font-size:21px;letter-spacing:-.8px}header svg{width:36px}
+.tag{background:#e1f5ee;color:#096255;border-radius:20px;padding:6px 12px;font-weight:600;font-size:12px}
+.right{margin-left:auto}h1{font-size:clamp(25px,3vw,34px);letter-spacing:-1.4px;margin:0}h2{font-size:17px;margin:0;letter-spacing:-.4px}
+p,small,footer{color:#536974;line-height:1.5}p{margin:5px 0 0}small{font-size:12px}button,input,select{font:inherit;color:inherit;border:1px solid #ccd7da;background:white;border-radius:8px;padding:9px 11px;min-width:0}button,select{cursor:pointer}button{font-weight:600}button:hover{background:#edf7f6}button:disabled{opacity:.5;cursor:default}button.primary{background:#007669;color:white;border-color:#007669}button.primary:hover{background:#00564d}
+:focus-visible{outline:3px solid #34a497;outline-offset:2px}
+.layout{display:grid;grid-template-columns:330px minmax(0,1fr);gap:18px;margin-top:22px;align-items:start}
+.panel,aside{background:white;border:1px solid #dfe6e8;border-radius:16px;padding:21px;box-shadow:0 3px 7px #17313b04}
+.panel+.panel{margin-top:16px}
+aside label{font-size:13px;font-weight:600;display:block;margin-top:18px}select{appearance:none;height:40px;line-height:20px;background:linear-gradient(45deg,transparent 50%,#304850 50%) calc(100% - 15px) center/5px 5px no-repeat,linear-gradient(135deg,#304850 50%,transparent 50%) calc(100% - 10px) center/5px 5px no-repeat}aside select,#base{width:100%;margin-top:7px}
+input[type=range]{accent-color:var(--teal);width:100%;margin:12px 0 2px;padding:0}output{float:right;color:var(--teal)}
+hr{border:0;border-top:1px solid #e1e9ec;margin:18px 0}
+.edit{display:grid;grid-template-columns:1fr 76px 28px;align-items:center;gap:7px;margin:8px 0}.edit input{width:100%}.edit button{border:0;font-size:18px;padding:5px;color:#657581}
+#add{width:100%;border:1px dashed #7fa9a6;color:var(--teal);margin:6px 0 10px}
+.dark{background:#102d3c;color:white;border:none;padding:23px 25px}.dark small,.dark p{color:#c2d9df}.dark .tag{background:#204d50;color:#94f5cf}.dark .bad{background:#642f37;color:#ffe5de}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);margin:22px 0;gap:12px}.metrics b{display:block;font-size:clamp(20px,2.5vw,30px);letter-spacing:-1px;font-weight:600}
+#map{display:flex;gap:3px;height:39px;border-radius:8px;overflow:hidden}#map span{display:grid;place-items:center;color:#0d2a35;font-weight:700;min-width:2px;overflow:hidden;font-size:12px}
+#legend{display:flex;gap:9px 18px;flex-wrap:wrap;margin-top:15px;font-size:12px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
+#alert{margin-top:16px;line-height:1.55}
+.scroll{overflow:auto;margin:16px -5px 5px}table{border-collapse:collapse;width:100%;white-space:nowrap;text-align:left;font-size:13px}td,th{padding:13px 8px;border-bottom:1px solid #e6ecee}
+th{color:#59707b;font-weight:600;font-size:12px;background:#f5f8f9}code,#base{font:13px ui-monospace,monospace}td small{display:block}td b{font-weight:600}details{margin-top:18px}summary{cursor:pointer;font-weight:600;color:var(--teal)}details p{max-width:75ch}
+footer{font-size:12px;margin:22px 0}#reset{border:none;font-size:13px;color:var(--teal);padding:4px}
+@media(max-width:980px){.layout{grid-template-columns:280px minmax(0,1fr)}.panel,aside{padding:15px}}
+@media(max-width:780px){.layout{grid-template-columns:minmax(0,1fr)}.actions{margin:0}header small{display:none}.metrics{gap:6px}.metrics b{font-size:19px}.metrics small{font-size:11px}.line{gap:8px}.panel{padding:16px}.dark h2{font-size:15px}header strong{font-size:18px}}
+@media print{@page{size:A4 landscape;margin:9mm}main{zoom:.82}footer,header small,#note{display:none}.panel{padding:10px}.metrics{margin:10px 0}#map{height:26px}body{background:white;print-color-adjust:exact}aside,.actions,details,header .tag{display:none}.layout{display:block}.scroll{overflow:visible}td,th{padding:6px}main,header>div{padding:6px}.dark{break-inside:avoid}tr{break-inside:avoid}}
+</style></head>
+<body><header><div><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#007669"/><path d="M20 10V20H10V29M20 20H30V29" stroke="white" stroke-width="2" fill="none"/><g fill="#affad6"><rect x="16" y="6" width="8" height="8" rx="2"/><rect x="6" y="25" width="8" height="8" rx="2"/><rect x="26" y="25" width="8" height="8" rx="2"/></g></svg><strong>Subnet Studio</strong><small> / &nbsp; IPv4 planning tools</small><span class="right tag">● &nbsp; Offline mode</span></div></header>
+<main><div class="line"><div><h1>Network planner</h1><p>Size each subnet and see how much room remains for growth.</p></div><div class="actions right"><button id="print">Print / PDF</button><button id="csv" class="primary">↓ &nbsp; Export CSV</button></div></div>
+<div class="layout"><aside><div class="line"><h2>Network inputs</h2><button id="reset" class="right">Reset</button></div>
+<label>Example network<select id="preset"><option>University campus</option><option>Branch office</option><option>Capacity challenge</option></select></label>
+<label>Parent network (CIDR)<input id="base" spellcheck="false" autocomplete="off"></label>
+<label>Device growth allowance <output id="growth"></output><input type="range" min="0" max="100" step="5" id="rate"></label>
+<hr><div class="edit"><b>Department</b><b>Devices</b></div><div id="departments"></div>
+<button id="add">＋ Add department</button><small>Enter current device counts. Each subnet also reserves one gateway address.</small></aside>
+<div><div class="panel dark" aria-live="polite"><div class="line"><h2 id="heading">Address space</h2><span id="status" class="tag right"></span></div>
+<div id="metrics" class="metrics"></div><div id="map"></div><div id="legend"></div><div id="alert"></div></div>
+<div class="panel"><div class="line"><h2>Subnet allocation</h2><small class="right">VLSM · Largest blocks first</small></div>
+<div id="table" class="scroll"></div><small id="note"></small>
+<details><summary>How are the blocks calculated?</summary><p id="example"></p><p>Variable-length subnet masking (VLSM) assigns the smallest power-of-two block that fits each department. Larger blocks go first to maintain address alignment. The first usable address is the gateway. The first and last addresses of each block are reserved for network and broadcast.</p><p>Free addresses are outside allocated blocks. Spare device slots are inside those blocks after projected growth. This model covers conventional IPv4 LANs, excluding point-to-point /31 and individual /32 routes.</p></details></div></div></div>
+<footer>Subnet Studio &nbsp;·&nbsp; Rahmat Shah <span class="right">Fictional examples · Calculations stay in this tab · Refresh to reset</span></footer></main>
+<script>
+'use strict';
+// Pure IPv4 arithmetic. Avoid signed 32-bit bitwise operations.
+function ip(n) {
+ return [24,16,8,0].map(k=>Math.floor(n/2**k)%256).join('.');
+}
+function plan(cidr,groups,growth) {
+ const m=/^((?:0|[1-9]\d{0,2})(?:\.(?:0|[1-9]\d{0,2})){3})\/(0|[1-9]\d?)$/.exec(cidr.trim());
+ if(!m||+m[2]>30||m[1].split('.').some(v=>+v>255))throw Error('Enter an IPv4 network with a prefix from /0 to /30, such as 10.24.0.0/22.');
+ const start=m[1].split('.').reduce((n,x)=>256*n+Number(x),0),total=2**(32-Number(m[2]));
+ if(start%total)throw Error('Use the network boundary '+ip(start-start%total)+'/'+m[2]+'.');
+ if(!groups.length||!Number.isInteger(growth)||growth<0||growth>100)throw Error('Check departments and growth.');
+ const names=new Set();
+ const rows=groups.map(([label,count],index)=>{
+  const name=label.trim();
+  if(!name||names.has(name.toLowerCase()))throw Error('Give every department a unique name.');
+  names.add(name.toLowerCase());
+  if(!Number.isInteger(count)||count<1||count>10000000)throw Error('Use whole device counts from 1 to 10,000,000.');
+  const need=Math.ceil(count*(100+growth)/100),bits=Math.ceil(Math.log2(need+3)),size=2**bits;
+  return {name,count,need,size,prefix:32-bits,spare:size-need-3,index};
+ }).sort((a,b)=>b.size-a.size||b.need-a.need);
+ const used=rows.reduce((n,r)=>n+r.size,0);
+ if(used>total)return {total,used,rows,fit:false};
+ let pos=start;
+ for(const r of rows){
+  Object.assign(r,{network:ip(pos)+'/'+r.prefix,mask:ip(2**32-r.size),gateway:ip(pos+1),first:ip(pos+2),last:ip(pos+r.size-2),broadcast:ip(pos+r.size-1)});
+  pos+=r.size;
+ }
+ return {total,used,rows,fit:true};
+}
+// Interface
+const $=id=>document.getElementById(id);
+const presets=[
+ ['10.24.0.0/22',20,['Student Wi-Fi',175],['Research lab',92],['Faculty',64],['Library',38],['Operations',18]],
+ ['192.168.8.0/24',10,['Staff',45],['Guest Wi-Fi',28],['Phones',20],['Printers',7]],
+ ['172.16.0.0/24',30,['Engineering',95],['Design',60],['Support',34]]
+];
+const colors=['#64dfbe','#89b9ff','#ffd18b','#c9afff','#ff9f9c','#99dbec','#c6e789','#ffc4ed','#add1b0','#ffa66e','#b9c4ef','#e7da90'];
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const fmt=n=>n.toLocaleString('en-US');
+const dot=c=>'<i class="dot" style="background:'+c+'"></i>';
+function add(name,count){
+ const el=document.createElement('div');el.className='edit';
+ el.innerHTML='<input maxlength="36" aria-label="Department name"><input aria-label="Device count" type="number" min="1" max="10000000"><button aria-label="Remove department">×</button>';
+ el.children[0].value=name;el.children[1].value=count;
+ el.lastChild.onclick=()=>{el.remove();render()};
+ $('departments').append(el);
+}
+function reset(){
+ const [cidr,rate,...groups]=presets[$('preset').selectedIndex];
+ $('base').value=cidr;$('rate').value=rate;$('departments').replaceChildren();
+ groups.forEach(pair=>add(...pair));render();
+}
+let report=[];
+function render(){
+ const entries=[...$('departments').children],rate=Number($('rate').value);
+ $('growth').textContent=rate+'%';$('add').disabled=entries.length>=12;
+ entries.forEach(e=>e.lastChild.disabled=entries.length===1);
+ const groups=entries.map(e=>[e.children[0].value,e.children[1].valueAsNumber]);
+ report=[];$('csv').disabled=$('print').disabled=true;
+ for(const k of ['metrics','map','legend','table','note','example','alert'])$(k).replaceChildren();
+ $('status').className='tag right bad';$('heading').textContent='Address space';
+ let result;
+ try{result=plan($('base').value,groups,rate)}catch(e){
+  $('status').textContent='Check inputs';$('alert').textContent=e.message;$('table').textContent='Correct the inputs to calculate a plan.';return;
+ }
+ const {rows,total,used,fit}=result;
+ const free=total-used;
+ $('heading').textContent=$('base').value.trim()+'  ·  '+rate+'% growth';
+ $('status').textContent=fit?'Plan fits':'Over capacity';
+ if(fit)$('status').className='tag right';
+ $('metrics').innerHTML=[['Addresses',total],['Required',used],[fit?'Free':'Shortfall',Math.abs(free)]].map(([s,n])=>'<div><small>'+s+'</small><b style="overflow-wrap:anywhere">'+fmt(n)+'</b></div>').join('');
+ if(!fit){
+  $('alert').textContent='The blocks need '+fmt(used)+' addresses. Try a /'+(32-Math.ceil(Math.log2(used)))+' or larger network at a valid boundary, or reduce demand.';
+  $('table').textContent=rows.map(r=>r.name+' /'+r.prefix+' ('+fmt(r.size)+')').join(' · ');
+  $('note').textContent='No allocations have been issued.';return;
+ }
+ const segments=rows.map(r=>[r.name,r.size,colors[r.index]]);
+ if(free)segments.push(['Free',free,'#456271']);
+ for(const [name,n,c] of segments){
+  const part=document.createElement('span');part.style.flex=n+' 1 0';part.style.background=c;part.title=name+' · '+fmt(n)+' addresses';
+  if(n/total>=0.13){part.textContent=fmt(n);if(c==='#456271')part.style.color='white'}
+  $('map').append(part);
+  $('legend').innerHTML+='<span>'+dot(c)+esc(name)+' · '+fmt(n)+'</span>';
+ }
+ const spare=rows.reduce((n,r)=>n+r.spare,0);
+ $('alert').textContent=(100*used/total).toFixed(1)+'% allocated · '+fmt(spare)+' spare device slots across allocated subnets';
+ $('table').innerHTML='<table><thead><tr><th>Department</th><th>Devices → planned</th><th>Subnet</th><th>Gateway</th><th>Spare</th></tr></thead><tbody>'+rows.map(r=>'<tr><td>'+dot(colors[r.index])+'<b>'+esc(r.name)+'</b></td><td>'+fmt(r.count)+' → '+fmt(r.need)+'</td><td><code>'+r.network+'</code><small>'+r.mask+'</small></td><td><code>'+r.gateway+'</code><small>Broadcast '+r.broadcast+'</small></td><td>'+fmt(r.spare)+'</td></tr>').join('')+'</tbody></table>';
+ $('note').textContent='Export CSV for the complete device ranges, masks and broadcast addresses.';
+ const r=rows[0];
+ $('example').textContent=r.name+': '+r.count+' devices with '+rate+'% growth rounds up to '+r.need+'. Add 1 gateway and 2 reserved addresses. The smallest block for '+(r.need+3)+' addresses is '+r.size+' (/'+r.prefix+'). Device range: '+r.first+' – '+r.last+'.';
+ report=[['Parent','Growth %','Department','Current','Planned','Subnet','Mask','Gateway','First device','Last device','Broadcast','Spare'],...rows.map(r=>[$('base').value.trim(),rate,r.name,r.count,r.need,r.network,r.mask,r.gateway,r.first,r.last,r.broadcast,r.spare])];
+ $('csv').disabled=$('print').disabled=false;
+}
+function quote(v){return '"'+String(v).replace(/^[\s]*[=+@-]/,"'$&").replaceAll('"','""')+'"'}
+$('csv').onclick=()=>{
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([report.map(row=>row.map(quote).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));
+ a.download='subnet-plan.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};
+$('print').onclick=()=>window.print();
+$('add').onclick=()=>{add('Group '+($('departments').children.length+1),10);render();$('departments').lastChild.firstChild.select()};
+$('preset').onchange=$('reset').onclick=reset;
+for(const k of ['departments','base','rate'])$(k).oninput=render;
+reset();
+</script></body></html>
